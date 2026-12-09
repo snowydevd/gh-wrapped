@@ -1,17 +1,12 @@
-import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { wrappedYear } from "../convex/lib/season";
 import { App } from "./_wrapped/App";
 
 /**
- * The season only changes once a year, so the clock read is cached instead of
- * making the page dynamic (it would otherwise block prerendering).
+ * Rendered per request so the season year is always current (it flips on
+ * December 1st). It's one cheap date check, so there's nothing to cache.
  */
-async function seasonYear(): Promise<number> {
-  "use cache";
-  cacheLife("hours");
-  return wrappedYear();
-}
-
 export default async function Page() {
-  return <App year={await seasonYear()} />;
+  await connection();
+  return <App year={wrappedYear()} />;
 }
