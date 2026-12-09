@@ -16,4 +16,7 @@ export const { startSignInWithGithub, completeSignInWithGithub } = setupGithub(
     component: components.authGithub,
     allowedRedirectOrigins: [SITE_URL],
   },
-).attachUserCallbacks({ createUser: internal.users.createUser });
+).attachUserCallbacks({
+  createUser: internal.users.createUser,
+  onSignIn: internal.users.onSignIn,
+});

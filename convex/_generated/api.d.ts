@@ -9,7 +9,12 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as generate from "../generate.js";
+import type * as lib_compute from "../lib/compute.js";
+import type * as lib_github from "../lib/github.js";
+import type * as lib_season from "../lib/season.js";
 import type * as users from "../users.js";
+import type * as wrapped from "../wrapped.js";
 
 import type {
   ApiFromModules,
@@ -19,7 +24,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  generate: typeof generate;
+  "lib/compute": typeof lib_compute;
+  "lib/github": typeof lib_github;
+  "lib/season": typeof lib_season;
   users: typeof users;
+  wrapped: typeof wrapped;
 }>;
 
 /**
