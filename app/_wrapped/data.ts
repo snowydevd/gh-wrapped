@@ -15,8 +15,11 @@ export type WrappedData = {
     pullRequests: number;
     reviews: number;
     issues: number;
-    /** Percentile among all GitHub users, e.g. 3 means "top 3%". */
-    topPercent: number;
+    /**
+     * Percentile among all GitHub users, e.g. 3 means "top 3%". Not computed
+     * for real users yet (GitHub has no global ranking), so it may be absent.
+     */
+    topPercent?: number;
   };
   /** Share of code by language, sorted desc, percentages sum to ~100. */
   languages: { name: string; percent: number }[];
@@ -42,9 +45,10 @@ export type WrappedData = {
   stars: { received: number; given: number };
   /**
    * The developer whose year looks most like yours: languages, hours,
-   * starred repos and commit rhythm.
+   * starred repos and commit rhythm. Not computed for real users yet; the
+   * step is skipped when absent.
    */
-  soulmate: {
+  soulmate?: {
     login: string;
     name: string;
     avatarUrl: string | null;

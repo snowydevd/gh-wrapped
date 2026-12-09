@@ -9,6 +9,10 @@ const app = defineApp({
     AUTH_GITHUB_CLIENT_SECRET: v.string(),
     // Defaults in auth.ts.
     SITE_URL: v.optional(v.string()),
+    // Token the server uses to read users' public GitHub activity. A
+    // fine-grained token with no extra permissions is enough. Optional so the
+    // deployment still pushes without it; generation then reports it missing.
+    GITHUB_TOKEN: v.optional(v.string()),
   },
 });
 

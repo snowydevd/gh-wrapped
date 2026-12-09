@@ -1,9 +1,9 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { WrappedData } from "./data";
 import { LiquidBackground } from "./LiquidBackground";
-import { slides } from "./slides";
+import { slides as allSlides } from "./slides";
 import { Icon, Mark } from "./ui";
 
 /**
@@ -18,6 +18,8 @@ export function Story({
   data: WrappedData;
   onSignOut?: () => void;
 }): ReactNode {
+  // Steps the data can't fill (no repos, no soulmate yet…) are skipped.
+  const slides = useMemo(() => allSlides.filter((s) => s.when?.(data) ?? true), [data]);
   const [index, setIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);

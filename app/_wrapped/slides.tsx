@@ -41,6 +41,8 @@ export type SlideDef = {
   surface?: () => ReactNode;
   /** "light" switches header and nav chrome to dark-on-paper. */
   theme?: "dark" | "light";
+  /** Show this step only when the data supports it. Default: always. */
+  when?: (data: WrappedData) => boolean;
   render: (ctx: SlideContext) => ReactNode;
 };
 
@@ -95,11 +97,13 @@ function Contributions({ data, share }: SlideContext) {
   const n = useCountUp(c.total);
   const perDay = (c.total / 365).toFixed(1);
   const parts = [
-    { label: "commits", value: c.commits },
-    { label: "pull requests", value: c.pullRequests },
-    { label: "reviews", value: c.reviews },
-    { label: "issues", value: c.issues },
-  ];
+    { one: "commit", many: "commits", value: c.commits },
+    { one: "pull request", many: "pull requests", value: c.pullRequests },
+    { one: "review", many: "reviews", value: c.reviews },
+    { one: "issue", many: "issues", value: c.issues },
+  ]
+    .filter((p) => p.value > 0)
+    .map((p) => ({ label: p.value === 1 ? p.one : p.many, value: p.value }));
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center text-white @3xl:grid @3xl:grid-cols-[auto_auto] @3xl:content-center @3xl:justify-center @3xl:justify-items-start @3xl:gap-x-14 @3xl:px-20 @3xl:text-left">
       <div
@@ -124,9 +128,11 @@ function Contributions({ data, share }: SlideContext) {
           </li>
         ))}
       </ul>
-      <p className="reveal mt-5 text-[13px] text-white/60 @3xl:col-start-2" style={d(800)}>
-        That puts you in the top {c.topPercent}% of developers.
-      </p>
+      {c.topPercent !== undefined && (
+        <p className="reveal mt-5 text-[13px] text-white/60 @3xl:col-start-2" style={d(800)}>
+          That puts you in the top {c.topPercent}% of developers.
+        </p>
+      )}
       <button
         type="button"
         onClick={share}
@@ -479,7 +485,8 @@ function Archetype({ data }: SlideContext) {
 
 function Soulmate({ data, share }: SlideContext) {
   const m = data.soulmate;
-  const pct = useCountUp(m.match, 1100, 1000);
+  const pct = useCountUp(m?.match ?? 0, 1100, 1000);
+  if (!m) return null;
   const initials = m.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2);
   return (
     <div className="flex h-full flex-col items-center px-6 pb-20 pt-24 text-center text-white [@container(max-width:767px)_and_(max-height:700px)]:pt-20 @3xl:grid @3xl:grid-cols-[auto_minmax(0,360px)] @3xl:grid-rows-[1fr_auto_auto_auto_auto_auto_1fr] @3xl:justify-center @3xl:justify-items-start @3xl:gap-x-20 @3xl:px-20 @3xl:py-20 @3xl:text-left">
@@ -635,7 +642,11 @@ function Summary({ data, share }: SlideContext) {
               }}
             />
             <div className="absolute inset-0 grid place-items-center">
-              <Avatar name={data.user.name} url={data.user.avatarUrl} className="size-24 text-[30px]" />
+              <Avatar
+                name={data.user.name}
+                url={data.user.avatarUrl}
+                className="aspect-square w-[66%] text-[clamp(28px,9cqw,56px)] shadow-[0_8px_30px_#0008]"
+              />
             </div>
           </div>
         </div>
@@ -768,6 +779,7 @@ export const slides: SlideDef[] = [
     scene: { palette: palettes.lilac, cut: 0.34, offset: [-1.2, 0.8], zoom: 1.3, focus: -0.42 },
     veil: "radial-gradient(70% 60% at 50% 50%, #16132a99 0%, #16132a33 70%, transparent 100%)",
     accent: "#a9a3ff",
+    when: (data) => data.languages.length > 0,
     render: (ctx) => <Languages {...ctx} />,
   },
   {
@@ -778,6 +790,7 @@ export const slides: SlideDef[] = [
     accent: "#111111",
     theme: "light",
     surface: () => <ReposSurface />,
+    when: (data) => data.topRepos.length > 0,
     render: (ctx) => <TopRepos {...ctx} />,
   },
   {
@@ -786,6 +799,8 @@ export const slides: SlideDef[] = [
     scene: { palette: palettes.sunset, cut: 0.38, offset: [-2.0, -2.5], zoom: 1.5 },
     veil: "linear-gradient(180deg,#120d1ff2 0%,#120d1fcc 45%,#120d1f66 75%,#120d1fd9 100%)",
     accent: "#ff5c8a",
+    // The hourly chart needs commit times; without them the step is empty.
+    when: (data) => data.rhythm.byHour.some((n) => n > 0),
     render: (ctx) => <Rhythm {...ctx} />,
   },
   {
@@ -796,6 +811,7 @@ export const slides: SlideDef[] = [
     accent: "#f5333f",
     theme: "light",
     surface: () => <OpArt className="absolute inset-0" />,
+    when: (data) => data.streak.longest >= 2,
     render: (ctx) => <Streak {...ctx} />,
   },
   {
@@ -813,6 +829,7 @@ export const slides: SlideDef[] = [
     veil: "radial-gradient(80% 60% at 50% 45%, #120d1ff0 0%, #120d1fb3 60%, #120d1f40 100%)",
     accent: "#f2c21b",
     surface: () => <SoulmateSurface />,
+    when: (data) => data.soulmate !== undefined,
     render: (ctx) => <Soulmate {...ctx} />,
   },
   {

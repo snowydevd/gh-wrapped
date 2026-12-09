@@ -24,11 +24,17 @@ export function Landing({
   onContinue,
   busy = false,
   error,
+  status,
+  actions,
 }: {
   year: number;
   onContinue?: () => void;
   busy?: boolean;
   error?: string | null;
+  /** Progress line shown in place of the sign-in button, e.g. while generating. */
+  status?: string;
+  /** Extra buttons under the error, e.g. retry or sign out. */
+  actions?: ReactNode;
 }): ReactNode {
   return (
     <main className="grain relative isolate flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-6 py-16">
@@ -87,11 +93,24 @@ export function Landing({
         </button>
       )}
 
+      {status && !error && (
+        <p
+          role="status"
+          className="reveal glass mt-10 flex h-12 items-center gap-3 rounded-full px-6 text-[15px] font-medium text-white"
+          style={d(600)}
+        >
+          <span aria-hidden className="size-2 animate-pulse rounded-full bg-lime" />
+          {status}
+        </p>
+      )}
+
       {error && (
-        <p role="alert" className="mt-4 rounded-full bg-ink/80 px-4 py-2 text-[14px] font-medium text-rose">
+        <p role="alert" className="mt-4 rounded-full bg-ink/80 px-4 py-2 text-center text-[14px] font-medium text-rose">
           {error}
         </p>
       )}
+
+      {actions && <div className="mt-5 flex flex-wrap justify-center gap-3">{actions}</div>}
 
       <Link
         href="/demo"
