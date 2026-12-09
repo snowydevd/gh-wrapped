@@ -21,6 +21,12 @@
       "service": "gh-wrapped"
     }
   ],
+  // Canonical URL. Convex's SITE_URL must match it for GitHub sign-in.
+  "routes": [
+    { "pattern": "wrapped-github.lautarochini.dev", "custom_domain": true }
+  ],
+  // The workers.dev URL would load but sign-in can't return to it.
+  "workers_dev": false,
   "observability": {
     "enabled": true
   }
