@@ -1,7 +1,7 @@
 "use client";
 
 import { SITE_HOST, useShareCard } from "./shareCard";
-import { type CSSProperties, type ReactNode, useRef } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useRef } from "react";
 import type { WrappedData } from "./data";
 import { type LiquidScene, palettes } from "./LiquidBackground";
 import { CornerStripes, Disc, flat, OpArt, RingBlock, Scribble } from "./patterns";
@@ -597,104 +597,114 @@ function MergeIcon() {
 /* 9. Summary poster                                                   */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The shareable summary card. The Summary step shows it; the Outro keeps an
+ * off-screen copy so its Share button can export the same image.
+ */
+function SummaryCard({ data, ref }: { data: WrappedData; ref: Ref<HTMLDivElement> }) {
+  return (
+    <div
+      ref={ref}
+      className="reveal relative w-full max-w-[360px] overflow-hidden rounded-[6px] p-4 text-ink shadow-[0_30px_80px_#000a] @3xl:grid @3xl:max-w-[min(720px,90cqw)] @3xl:grid-cols-[auto_1fr] @3xl:grid-rows-[1fr_auto] @3xl:gap-x-6 @3xl:p-5"
+      style={{
+        ...d(0),
+        background: "#d9ecff",
+      }}
+    >
+      {/* Swirl stripes */}
+      <div
+        aria-hidden
+        className="absolute -right-24 -top-24 size-80 rounded-full opacity-90"
+        style={{
+          background:
+            "repeating-radial-gradient(circle, #3b82f6 0 10px, #ffffff 10px 18px, #cdf564 18px 30px, #ffffff 30px 38px)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="absolute -bottom-28 -left-20 size-72 rounded-full opacity-80"
+        style={{
+          background:
+            "repeating-radial-gradient(circle, #cdf564 0 12px, #d9ecff 12px 20px, #3b82f6 20px 28px, #d9ecff 28px 36px)",
+        }}
+      />
+      <Sparkle className="absolute right-6 top-[56%] size-5 text-[#3b82f6]" />
+      <Sparkle className="absolute left-[46%] top-[47%] size-4 text-[#3b82f6]" />
+
+      <div className="relative flex gap-3 @3xl:row-span-2 @3xl:w-[min(340px,48cqh)]">
+        <div
+          className="logotype shrink-0 text-[64px] text-transparent [writing-mode:vertical-rl] rotate-180"
+          style={{ WebkitTextStroke: "2px #5e8a1f", color: "#cdf564" }}
+        >
+          {data.year}
+        </div>
+        <div className="relative aspect-square flex-1 overflow-hidden rounded-[4px] bg-ink">
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(60% 50% at 30% 35%, #ffc562 0%, #cfeee6 30%, #5e8a1f 48%, #5b45e8 60%, transparent 72%), radial-gradient(50% 45% at 75% 75%, #ffc562 0%, #cfeee6 28%, #5e8a1f 46%, #5b45e8 58%, transparent 70%), #0b0b0c",
+              filter: "blur(2px)",
+            }}
+          />
+          <div className="absolute inset-0 grid place-items-center">
+            <Avatar
+              name={data.user.name}
+              url={data.user.avatarUrl}
+              className="aspect-square w-[66%] text-[clamp(28px,9cqw,56px)] shadow-[0_8px_30px_#0008]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="relative mt-4 grid grid-cols-2 gap-3 rounded-[4px] bg-[#d9ecff]/85 p-1 backdrop-blur-sm @3xl:mt-0 @3xl:self-center @3xl:gap-x-6 @3xl:gap-y-4">
+        <div>
+          <p className="text-[11px] font-medium">Top Languages</p>
+          <ol className="mt-1 space-y-0.5">
+            {data.languages.slice(0, 5).map((l, i) => (
+              <li key={l.name} className="flex gap-2 text-[14px] font-semibold leading-tight">
+                <span className="text-[#5e8a1f]">{i + 1}</span>
+                <span className="truncate">{l.name}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <p className="text-[11px] font-medium">Top Repos</p>
+          <ol className="mt-1 space-y-0.5">
+            {data.topRepos.slice(0, 5).map((r, i) => (
+              <li key={r.name} className="flex gap-2 text-[14px] font-semibold leading-tight">
+                <span className="text-[#5e8a1f]">{i + 1}</span>
+                <span className="truncate">{r.name}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <p className="text-[11px] font-medium">Contributions</p>
+          <p className="bignum text-[26px]">{fmt(data.contributions.total)}</p>
+        </div>
+        <div>
+          <p className="text-[11px] font-medium">Top Language</p>
+          <p className="headline text-[24px]">{data.languages[0]?.name}</p>
+        </div>
+      </div>
+
+      <div className="relative mt-3 flex items-center justify-between @3xl:mt-4 @3xl:self-end">
+        <Mark size={26} fg="#d9ecff" className="text-ink" />
+        <p className="headline text-[13px] uppercase tracking-tight">{SITE_HOST}</p>
+      </div>
+    </div>
+  );
+}
+
 function Summary({ data, notify }: SlideContext) {
   const card = useRef<HTMLDivElement>(null);
   const shareCard = useShareCard(card, { year: data.year, notify });
   return (
     <div className="flex h-full flex-col items-center justify-center px-5 pb-20 pt-20 @3xl:pb-16 @3xl:pt-16">
-      <div
-        ref={card}
-        className="reveal relative w-full max-w-[360px] overflow-hidden rounded-[6px] p-4 text-ink shadow-[0_30px_80px_#000a] @3xl:grid @3xl:max-w-[min(720px,90cqw)] @3xl:grid-cols-[auto_1fr] @3xl:grid-rows-[1fr_auto] @3xl:gap-x-6 @3xl:p-5"
-        style={{
-          ...d(0),
-          background: "#d9ecff",
-        }}
-      >
-        {/* Swirl stripes */}
-        <div
-          aria-hidden
-          className="absolute -right-24 -top-24 size-80 rounded-full opacity-90"
-          style={{
-            background:
-              "repeating-radial-gradient(circle, #3b82f6 0 10px, #ffffff 10px 18px, #cdf564 18px 30px, #ffffff 30px 38px)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-28 -left-20 size-72 rounded-full opacity-80"
-          style={{
-            background:
-              "repeating-radial-gradient(circle, #cdf564 0 12px, #d9ecff 12px 20px, #3b82f6 20px 28px, #d9ecff 28px 36px)",
-          }}
-        />
-        <Sparkle className="absolute right-6 top-[56%] size-5 text-[#3b82f6]" />
-        <Sparkle className="absolute left-[46%] top-[47%] size-4 text-[#3b82f6]" />
-
-        <div className="relative flex gap-3 @3xl:row-span-2 @3xl:w-[min(340px,48cqh)]">
-          <div
-            className="logotype shrink-0 text-[64px] text-transparent [writing-mode:vertical-rl] rotate-180"
-            style={{ WebkitTextStroke: "2px #5e8a1f", color: "#cdf564" }}
-          >
-            {data.year}
-          </div>
-          <div className="relative aspect-square flex-1 overflow-hidden rounded-[4px] bg-ink">
-            <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(60% 50% at 30% 35%, #ffc562 0%, #cfeee6 30%, #5e8a1f 48%, #5b45e8 60%, transparent 72%), radial-gradient(50% 45% at 75% 75%, #ffc562 0%, #cfeee6 28%, #5e8a1f 46%, #5b45e8 58%, transparent 70%), #0b0b0c",
-                filter: "blur(2px)",
-              }}
-            />
-            <div className="absolute inset-0 grid place-items-center">
-              <Avatar
-                name={data.user.name}
-                url={data.user.avatarUrl}
-                className="aspect-square w-[66%] text-[clamp(28px,9cqw,56px)] shadow-[0_8px_30px_#0008]"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="relative mt-4 grid grid-cols-2 gap-3 rounded-[4px] bg-[#d9ecff]/85 p-1 backdrop-blur-sm @3xl:mt-0 @3xl:self-center @3xl:gap-x-6 @3xl:gap-y-4">
-          <div>
-            <p className="text-[11px] font-medium">Top Languages</p>
-            <ol className="mt-1 space-y-0.5">
-              {data.languages.slice(0, 5).map((l, i) => (
-                <li key={l.name} className="flex gap-2 text-[14px] font-semibold leading-tight">
-                  <span className="text-[#5e8a1f]">{i + 1}</span>
-                  <span className="truncate">{l.name}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <p className="text-[11px] font-medium">Top Repos</p>
-            <ol className="mt-1 space-y-0.5">
-              {data.topRepos.slice(0, 5).map((r, i) => (
-                <li key={r.name} className="flex gap-2 text-[14px] font-semibold leading-tight">
-                  <span className="text-[#5e8a1f]">{i + 1}</span>
-                  <span className="truncate">{r.name}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <p className="text-[11px] font-medium">Contributions</p>
-            <p className="bignum text-[26px]">{fmt(data.contributions.total)}</p>
-          </div>
-          <div>
-            <p className="text-[11px] font-medium">Top Language</p>
-            <p className="headline text-[24px]">{data.languages[0]?.name}</p>
-          </div>
-        </div>
-
-        <div className="relative mt-3 flex items-center justify-between @3xl:mt-4 @3xl:self-end">
-          <Mark size={26} fg="#d9ecff" className="text-ink" />
-          <p className="headline text-[13px] uppercase tracking-tight">{SITE_HOST}</p>
-        </div>
-      </div>
+      <SummaryCard data={data} ref={card} />
 
       <button
         type="button"
@@ -713,9 +723,22 @@ function Summary({ data, notify }: SlideContext) {
 /* 10. Outro                                                           */
 /* ------------------------------------------------------------------ */
 
-function Outro({ data, share, restart }: SlideContext) {
+function Outro({ data, restart, notify }: SlideContext) {
+  const card = useRef<HTMLDivElement>(null);
+  const shareCard = useShareCard(card, { year: data.year, notify });
   return (
-    <div className="flex h-full flex-col items-center justify-center px-8 text-center text-lime">
+    <div className="relative flex h-full flex-col items-center justify-center px-8 text-center text-lime">
+      {/* Off-screen copy of the summary card, laid out exactly like on the
+          Summary step (same frame), only to export it as the share image. */}
+      <div
+        aria-hidden
+        inert
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 pb-20 pt-20 text-left @3xl:pb-16 @3xl:pt-16"
+        style={{ transform: "translateX(-300%)" }}
+      >
+        <SummaryCard data={data} ref={card} />
+      </div>
+
       <h2 className="reveal headline text-[38px] @3xl:max-w-[760px] @3xl:text-[60px]" style={d(0)}>
         Congrats on another great year, {data.user.name}
       </h2>
@@ -725,7 +748,7 @@ function Outro({ data, share, restart }: SlideContext) {
       <div className="reveal mt-8 flex gap-3" style={d(400)}>
         <button
           type="button"
-          onClick={share}
+          onClick={() => void shareCard()}
           className="flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-[14px] font-semibold text-ink transition-transform hover:scale-[1.03] active:scale-95"
         >
           <Icon name="share" className="size-4" />
