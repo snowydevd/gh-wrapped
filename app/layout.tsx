@@ -30,8 +30,23 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  // Makes the share image URLs absolute, which social previews require.
+  metadataBase: new URL("https://wrapped-github.lautarochini.dev"),
   title: "GitHub Wrapped 2026",
   description: "Your year on GitHub, wrapped.",
+  // Share images come from app/opengraph-image.jpg and app/twitter-image.jpg.
+  openGraph: {
+    type: "website",
+    siteName: "GitHub Wrapped",
+    title: "GitHub Wrapped 2026",
+    description: "Your year on GitHub, wrapped.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GitHub Wrapped 2026",
+    description: "Your year on GitHub, wrapped.",
+  },
 };
 
 export const viewport: Viewport = {
