@@ -49,6 +49,8 @@ export function Story({
     }
   }, [data.year]);
 
+  const notify = useCallback((message: string) => setToast(message), []);
+
   const hashReady = useRef(false);
 
   // Deep link: /demo#3 opens the third step, and the hash follows navigation.
@@ -224,7 +226,7 @@ export function Story({
           className="absolute inset-0 z-10"
           onClick={onTap}
         >
-          {slide.render({ data, next, restart, share })}
+          {slide.render({ data, next, restart, share, notify })}
         </div>
 
         {/* Bottom nav */}

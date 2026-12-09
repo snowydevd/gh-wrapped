@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { SITE_HOST, useShareCard } from "./shareCard";
+import { type CSSProperties, type ReactNode, useRef } from "react";
 import type { WrappedData } from "./data";
 import { type LiquidScene, palettes } from "./LiquidBackground";
 import { CornerStripes, Disc, flat, OpArt, RingBlock, Scribble } from "./patterns";
@@ -21,6 +22,8 @@ export type SlideContext = {
   next: () => void;
   restart: () => void;
   share: () => void;
+  /** Shows a short toast. */
+  notify: (message: string) => void;
 };
 
 export type SlideDef = {
@@ -594,10 +597,13 @@ function MergeIcon() {
 /* 9. Summary poster                                                   */
 /* ------------------------------------------------------------------ */
 
-function Summary({ data, share }: SlideContext) {
+function Summary({ data, notify }: SlideContext) {
+  const card = useRef<HTMLDivElement>(null);
+  const shareCard = useShareCard(card, { year: data.year, notify });
   return (
     <div className="flex h-full flex-col items-center justify-center px-5 pb-20 pt-20 @3xl:pb-16 @3xl:pt-16">
       <div
+        ref={card}
         className="reveal relative w-full max-w-[360px] overflow-hidden rounded-[6px] p-4 text-ink shadow-[0_30px_80px_#000a] @3xl:grid @3xl:max-w-[min(720px,90cqw)] @3xl:grid-cols-[auto_1fr] @3xl:grid-rows-[1fr_auto] @3xl:gap-x-6 @3xl:p-5"
         style={{
           ...d(0),
@@ -685,14 +691,14 @@ function Summary({ data, share }: SlideContext) {
         </div>
 
         <div className="relative mt-3 flex items-center justify-between @3xl:mt-4 @3xl:self-end">
-          <Mark size={26} className="text-ink" />
-          <p className="headline text-[13px] uppercase tracking-tight">gh-wrapped.dev</p>
+          <Mark size={26} fg="#d9ecff" className="text-ink" />
+          <p className="headline text-[13px] uppercase tracking-tight">{SITE_HOST}</p>
         </div>
       </div>
 
       <button
         type="button"
-        onClick={share}
+        onClick={() => void shareCard()}
         className="reveal mt-6 flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-[14px] font-semibold text-ink transition-transform hover:scale-[1.03] active:scale-95"
         style={d(500)}
       >
